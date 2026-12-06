@@ -733,8 +733,7 @@ footer{background:#070b15;color:var(--muted-dark);font-size:13.5px;padding:48px 
         <p class="lead">Keynotes, leadership talks and team sessions for organisations, conferences and events.</p>
       </div>
       <div class="sp-cta">
-        <a class="btn btn-navy" href="mailto:pf@limpeifang.com?subject=Speaking%20enquiry">Invite Pei Fang to speak <span class="arrow" aria-hidden="true">→</span></a>
-        <span class="micro">or email pf@limpeifang.com</span>
+        <a class="btn btn-navy" href="#contact" data-topic="Speaking enquiry">Invite Pei Fang to speak <span class="arrow" aria-hidden="true">→</span></a>
       </div>
     </div>
     <ul class="angles">
@@ -813,7 +812,7 @@ footer{background:#070b15;color:var(--muted-dark);font-size:13.5px;padding:48px 
         <div class="field"><label for="ct-name">Name</label><input id="ct-name" name="name" autocomplete="name" required></div>
         <div class="field"><label for="ct-email">Email</label><input id="ct-email" name="email" type="email" autocomplete="email" required></div>
         <div class="field"><label for="ct-topic">About</label>
-          <select id="ct-topic" name="topic"><option>A question for Pei Fang</option><option>The book</option><option>Speaking enquiry</option><option>Speaking enquiry</option><option>Media or partnership</option><option>Something else</option></select>
+          <select id="ct-topic" name="topic"><option>A question for Pei Fang</option><option>The book</option><option>Speaking enquiry</option><option>Media or partnership</option><option>Something else</option></select>
         </div>
         <div class="field"><label for="ct-msg">Message</label><textarea id="ct-msg" name="message" rows="5" required style="font:16px var(--body);padding:12px 14px;border:1px solid #c9ccd3;border-radius:2px;resize:vertical"></textarea></div>
         <label style="display:flex;gap:10px;align-items:flex-start;font-size:14px;margin:4px 0 16px;cursor:pointer"><input type="checkbox" name="optin" style="margin-top:4px;accent-color:var(--navy)"> Send me the newsletter too. Unsubscribe any time.</label>
@@ -850,7 +849,6 @@ footer{background:#070b15;color:var(--muted-dark);font-size:13.5px;padding:48px 
     <p style="max-width:46ch">© 2026 Inner Channel Pte Ltd, Singapore. The diagnostic, book and worksheets are tools for self-reflection, not medical or psychological advice.</p>
     <nav aria-label="Footer"><b>Contact</b>
       <a href="#contact">Send a message</a>
-      <a href="mailto:pf@limpeifang.com">pf@limpeifang.com</a>
       <a href="https://www.linkedin.com/in/lim-peifang" target="_blank" rel="noopener">LinkedIn</a>
     </nav>
     <nav aria-label="Free for readers"><b>Free for readers</b>
@@ -1015,6 +1013,13 @@ $("#nl-form").addEventListener("submit",async e=>{
   if(!("IntersectionObserver" in window))return;
   new IntersectionObserver(([en])=>bar.classList.toggle("show",!en.isIntersecting),{threshold:0}).observe(hero);
 })();
+// Preselect the form topic when a button carries data-topic
+document.querySelectorAll('a[data-topic]').forEach(function(a){
+  a.addEventListener('click',function(){
+    var sel=document.getElementById('ct-topic');
+    if(sel){sel.value=a.getAttribute('data-topic');}
+  });
+});
 </script>
 </body>
 </html>
