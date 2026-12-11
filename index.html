@@ -709,8 +709,9 @@ footer{background:#070b15;color:var(--muted-dark);font-size:13.5px;padding:48px 
           <article class="offer">
             <span class="k">Print</span>
             <h3>Paperback</h3>
-            <div class="price">Available now on Amazon</div>
-            <a class="btn btn-ember" href="https://www.amazon.com/dp/9819486890" target="_blank" rel="noopener">Buy on Amazon <span class="arrow" aria-hidden="true">→</span></a>
+            <div class="price"><b>S$21.70</b> · Singapore delivery, pay by PayNow or card</div>
+            <button class="btn btn-ember" data-open="sgorder">Order in Singapore <span class="arrow" aria-hidden="true">→</span></button>
+            <a class="textlink" style="color:#a8a49b;justify-self:start;font-size:14px" href="https://www.amazon.com/dp/9819486890" target="_blank" rel="noopener">Outside Singapore? Buy on Amazon</a>
           </article>
         </div>
         <p class="freepack">Every copy comes with the free chapter worksheets.</p>
@@ -894,6 +895,28 @@ footer{background:#070b15;color:var(--muted-dark);font-size:13.5px;padding:48px 
   </div>
 </div>
 
+<!-- PAPERBACK ORDER (SINGAPORE) -->
+<div class="overlay" id="sgorder" role="dialog" aria-modal="true" aria-labelledby="sg-title">
+  <div class="sheet" style="max-width:520px">
+    <div class="sheet-head"><b id="sg-title">Order the paperback · Singapore</b><button class="x" data-close aria-label="Close">×</button></div>
+    <div class="sheet-body">
+      <ul class="summary"><li><b>The Invisible Loop</b>, paperback, 1 copy</li><li>Free chapter worksheets</li><li style="margin-top:8px;font-weight:700">Total S$21.70</li></ul>
+      <p style="color:var(--muted);margin:14px 0 16px;font-size:14.5px">Fill in where to send your copy. Next, you pay securely by PayNow or card, and I post the book to you.</p>
+      <form id="sg-form" novalidate>
+        <div class="field"><label for="sg-name">Full name</label><input id="sg-name" name="name" autocomplete="name" required></div>
+        <div class="field"><label for="sg-phone">Mobile number</label><input id="sg-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="e.g. 9123 4567" required></div>
+        <div class="field"><label for="sg-email">Email</label><input id="sg-email" name="email" type="email" autocomplete="email" required></div>
+        <div class="field"><label for="sg-addr">Block / street address</label><input id="sg-addr" name="address" autocomplete="address-line1" required></div>
+        <div class="field"><label for="sg-unit">Unit number <span style="font-weight:400;color:var(--muted)">(if any)</span></label><input id="sg-unit" name="unit" autocomplete="address-line2" placeholder="e.g. #08-123"></div>
+        <div class="field"><label for="sg-postal">Postal code</label><input id="sg-postal" name="postal" inputmode="numeric" autocomplete="postal-code" maxlength="6" placeholder="6 digits" required></div>
+        <button class="btn btn-ember" style="width:100%" type="submit" id="sg-submit">Continue to payment <span class="arrow" aria-hidden="true">→</span></button>
+        <p class="formnote">Singapore addresses only. Ordering more than one copy? <a href="#contact" data-close-go>Send me a message</a>.</p>
+      </form>
+      <div class="done" id="sg-done" role="status"></div>
+    </div>
+  </div>
+</div>
+
 <!-- CHECKOUT -->
 <div class="overlay" id="checkout" role="dialog" aria-modal="true" aria-labelledby="co-title">
   <div class="sheet" style="max-width:520px">
@@ -973,6 +996,30 @@ $("#co-form").addEventListener("submit",async e=>{
   await sendLead(link?"checkout_started":"preorder",{name,email:em,format:FMT[fmt]});
   if(link){location.href=link;return}
   $("#co-form").hidden=true;d.innerHTML=`Thank you, ${name}. Your copy is reserved. Watch your inbox for launch details.`;d.classList.add("show");
+});
+
+/* paperback order, Singapore: save delivery details, then pay on Airwallex */
+const SG_PAY="https://pay.airwallex.com/sg7ptzusc9qn2agnrr18jn6tru1";
+if(location.hash==="#order-paperback")openOv("sgorder");
+$$("[data-close-go]").forEach(a=>a.addEventListener("click",()=>{lastFocus=null;closeOv(a.closest(".overlay"))}));
+$("#sg-form").addEventListener("submit",async e=>{
+  e.preventDefault();const el=e.target.elements,d=$("#sg-done");
+  const v=k=>el[k].value.trim();
+  const name=v("name"),phone=v("phone"),em=v("email"),address=v("address"),unit=v("unit"),postal=v("postal");
+  const digits=phone.replace(/[^0-9]/g,"");
+  let err="";
+  if(!name)err="Please add your full name.";
+  else if(digits.length<8)err="Please add a valid mobile number.";
+  else if(!validEmail(em))err="Please add a valid email.";
+  else if(!address)err="Please add your delivery address.";
+  else if(!/^[0-9]{6}$/.test(postal))err="Please add your 6-digit postal code.";
+  if(err){d.textContent=err;d.classList.add("show");return}
+  d.classList.remove("show");
+  const btn=$("#sg-submit");btn.disabled=true;btn.firstChild.textContent="Saving your details ";
+  const full=address+(unit?" "+unit:"")+", Singapore "+postal;
+  await sendLead("paperback_order_sg",{name,email:em,phone,address:full,postal,format:"Paperback (Singapore)",amount:"S$21.70",
+    topic:"Paperback order (Singapore)",message:`Paperback order, 1 copy, S$21.70. Mobile: ${phone}. Deliver to: ${full}`});
+  location.href=SG_PAY;
 });
 
 /* downloads */
