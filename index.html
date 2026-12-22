@@ -711,7 +711,7 @@ footer{background:#070b15;color:var(--muted-dark);font-size:13.5px;padding:48px 
           <article class="offer">
             <span class="k">Print</span>
             <h3>Paperback</h3>
-            <div class="price" id="sg-card-price"><b>S$27.55</b></div>
+            <div class="price" id="sg-card-promo" hidden><b>20% off</b> until 8 January</div>
             <button class="btn btn-ember" data-open="sgorder">Order in Singapore <span class="arrow" aria-hidden="true">→</span></button>
             <a class="textlink" style="color:#a8a49b;justify-self:start;font-size:14px" href="https://www.amazon.com/dp/9819486890" target="_blank" rel="noopener">Outside Singapore? Buy on Amazon</a>
           </article>
@@ -1002,12 +1002,13 @@ $("#co-form").addEventListener("submit",async e=>{
 
 /* paperback order, Singapore: save delivery details, then pay on Airwallex */
 const SG_PAY="https://pay.airwallex.com/sg7ptzusc9qn2agnrr18jn6tru1";
-/* S$27.55 is the standard price. The promotion ends by itself at midnight Singapore time after 2 Jan 2027. */
-const SG_PRICE="S$27.55",SG_PROMO="S$21.70",SG_PROMO_END=Date.parse("2027-01-03T00:00:00+08:00");
+/* S$27.55 is the standard price. The promotion ends by itself at midnight Singapore time after 8 Jan 2027. */
+const SG_PRICE="S$27.55",SG_PROMO="S$21.70",SG_PROMO_END=Date.parse("2027-01-09T00:00:00+08:00");
 const sgPromo=()=>Date.now()<SG_PROMO_END,sgPrice=()=>sgPromo()?SG_PROMO:SG_PRICE;
 function showSgPrice(){
-  $("#sg-card-price").innerHTML=sgPromo()?`<b>${SG_PROMO}</b> until 2 January. ${SG_PRICE} after.`:`<b>${SG_PRICE}</b>`;
-  $("#sg-total").textContent="Total "+sgPrice()+(sgPromo()?" (promotion until 2 January)":"");
+  const on=sgPromo();
+  $("#sg-card-promo").hidden=!on;
+  $("#sg-total").innerHTML=on?`Total <s style="font-weight:400;color:var(--muted)">${SG_PRICE}</s> ${SG_PROMO}<br><span style="font-weight:400;font-size:14px;color:var(--muted)">Promotion until 8 January. ${SG_PRICE} from 9 January.</span>`:`Total ${SG_PRICE}`;
 }
 showSgPrice();
 if(sgPromo())setInterval(showSgPrice,30000);
