@@ -711,6 +711,7 @@ footer{background:#070b15;color:var(--muted-dark);font-size:13.5px;padding:48px 
           <article class="offer">
             <span class="k">Print</span>
             <h3>Paperback</h3>
+            <div class="price" id="sg-card-price"><b>S$27.55</b></div>
             <button class="btn btn-ember" data-open="sgorder">Order in Singapore <span class="arrow" aria-hidden="true">→</span></button>
             <a class="textlink" style="color:#a8a49b;justify-self:start;font-size:14px" href="https://www.amazon.com/dp/9819486890" target="_blank" rel="noopener">Outside Singapore? Buy on Amazon</a>
           </article>
@@ -901,7 +902,7 @@ footer{background:#070b15;color:var(--muted-dark);font-size:13.5px;padding:48px 
   <div class="sheet" style="max-width:520px">
     <div class="sheet-head"><b id="sg-title">Order the paperback · Singapore</b><button class="x" data-close aria-label="Close">×</button></div>
     <div class="sheet-body">
-      <ul class="summary"><li><b>The Invisible Loop</b>, paperback, 1 copy</li><li>Free chapter worksheets</li><li style="margin-top:8px;font-weight:700">Total S$21.70</li></ul>
+      <ul class="summary"><li><b>The Invisible Loop</b>, paperback, 1 copy</li><li>Free chapter worksheets</li><li style="margin-top:8px;font-weight:700" id="sg-total">Total S$27.55</li></ul>
       <p style="color:var(--muted);margin:14px 0 16px;font-size:14.5px">Fill in where to send your copy. Next, you pay securely online, and I post the book to you.</p>
       <form id="sg-form" novalidate>
         <div class="field"><label for="sg-name">Full name</label><input id="sg-name" name="name" autocomplete="name" required></div>
@@ -1001,6 +1002,15 @@ $("#co-form").addEventListener("submit",async e=>{
 
 /* paperback order, Singapore: save delivery details, then pay on Airwallex */
 const SG_PAY="https://pay.airwallex.com/sg7ptzusc9qn2agnrr18jn6tru1";
+/* S$27.55 is the standard price. The promotion ends by itself at midnight Singapore time after 2 Jan 2027. */
+const SG_PRICE="S$27.55",SG_PROMO="S$21.70",SG_PROMO_END=Date.parse("2027-01-03T00:00:00+08:00");
+const sgPromo=()=>Date.now()<SG_PROMO_END,sgPrice=()=>sgPromo()?SG_PROMO:SG_PRICE;
+function showSgPrice(){
+  $("#sg-card-price").innerHTML=sgPromo()?`<b>${SG_PROMO}</b> until 2 January. ${SG_PRICE} after.`:`<b>${SG_PRICE}</b>`;
+  $("#sg-total").textContent="Total "+sgPrice()+(sgPromo()?" (promotion until 2 January)":"");
+}
+showSgPrice();
+if(sgPromo())setInterval(showSgPrice,30000);
 if(location.hash==="#order-paperback")openOv("sgorder");
 $$("[data-close-go]").forEach(a=>a.addEventListener("click",()=>{lastFocus=null;closeOv(a.closest(".overlay"))}));
 $("#sg-form").addEventListener("submit",async e=>{
@@ -1018,8 +1028,9 @@ $("#sg-form").addEventListener("submit",async e=>{
   d.classList.remove("show");
   const btn=$("#sg-submit");btn.disabled=true;btn.firstChild.textContent="Saving your details ";
   const full=address+(unit?" "+unit:"")+", Singapore "+postal;
-  await sendLead("paperback_order_sg",{name,email:em,phone,address:full,postal,format:"Paperback (Singapore)",amount:"S$21.70",
-    topic:"Paperback order (Singapore)",message:`Paperback order, 1 copy, S$21.70. Mobile: ${phone}. Deliver to: ${full}`});
+  const amount=sgPrice();
+  await sendLead("paperback_order_sg",{name,email:em,phone,address:full,postal,format:"Paperback (Singapore)",amount,
+    topic:"Paperback order (Singapore)",message:`Paperback order, 1 copy, ${amount}. Mobile: ${phone}. Deliver to: ${full}`});
   location.href=SG_PAY;
 });
 
