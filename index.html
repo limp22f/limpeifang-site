@@ -1001,7 +1001,7 @@ $("#co-form").addEventListener("submit",async e=>{
 });
 
 /* paperback order, Singapore: save delivery details, then pay on Airwallex */
-const SG_PAY="https://pay.airwallex.com/sg7ptzusc9qn2agnrr18jn6tru1";
+const SG_PAY="https://pay.airwallex.com/sg5uvum0nlcmhc8w5caoyz2kj2u",SG_PAY_PROMO="https://pay.airwallex.com/sgmbl1h2fngetra8bp5sm3cz0x4"; /* S$27.55, S$21.70 */
 /* S$27.55 is the standard price. The promotion ends by itself at midnight Singapore time after 8 Jan 2027. */
 const SG_PRICE="S$27.55",SG_PROMO="S$21.70",SG_PROMO_END=Date.parse("2027-01-09T00:00:00+08:00");
 const sgPromo=()=>Date.now()<SG_PROMO_END,sgPrice=()=>sgPromo()?SG_PROMO:SG_PRICE;
@@ -1029,10 +1029,10 @@ $("#sg-form").addEventListener("submit",async e=>{
   d.classList.remove("show");
   const btn=$("#sg-submit");btn.disabled=true;btn.firstChild.textContent="Saving your details ";
   const full=address+(unit?" "+unit:"")+", Singapore "+postal;
-  const amount=sgPrice();
+  const amount=sgPrice(),payLink=sgPromo()?SG_PAY_PROMO:SG_PAY;
   await sendLead("paperback_order_sg",{name,email:em,phone,address:full,postal,format:"Paperback (Singapore)",amount,
     topic:"Paperback order (Singapore)",message:`Paperback order, 1 copy, ${amount}. Mobile: ${phone}. Deliver to: ${full}`});
-  location.href=SG_PAY;
+  location.href=payLink;
 });
 
 /* downloads */
