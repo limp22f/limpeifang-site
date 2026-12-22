@@ -1030,8 +1030,10 @@ $("#sg-form").addEventListener("submit",async e=>{
   const btn=$("#sg-submit");btn.disabled=true;btn.firstChild.textContent="Saving your details ";
   const full=address+(unit?" "+unit:"")+", Singapore "+postal;
   const amount=sgPrice(),payLink=sgPromo()?SG_PAY_PROMO:SG_PAY;
-  await sendLead("paperback_order_sg",{name,email:em,phone,address:full,postal,format:"Paperback (Singapore)",amount,
+  const saved=await sendLead("paperback_order_sg",{name,email:em,phone,address:full,postal,format:"Paperback (Singapore)",amount,
     topic:"Paperback order (Singapore)",message:`Paperback order, 1 copy, ${amount}. Mobile: ${phone}. Deliver to: ${full}`});
+  /* never take payment without the delivery address */
+  if(!saved){btn.disabled=false;btn.firstChild.textContent="Continue to payment ";d.textContent="Your delivery details could not be saved, so no payment has been taken. Please check your connection and try again.";d.classList.add("show");return}
   location.href=payLink;
 });
 
